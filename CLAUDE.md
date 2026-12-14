@@ -30,12 +30,17 @@ Drag & drop      : @dnd-kit/sortable
 
 **Interdits absolus** : next-pwa · WebSocket · Redis · tRPC · API Routes custom · localStorage
 
-**Exception unique aux API Routes** : `src/app/api/mcp/route.ts` — serveur MCP
-(interface des agents IA, package `mcp-handler`). Les agents externes ne peuvent
-pas appeler de Server Actions, d'où cette route. Ne JAMAIS créer d'autre route
-`/api/...` : toute mutation venant de l'interface web passe par les Server Actions.
-Auth MCP : jeton personnel `crmcp_…` (User.mcpTokenHash, généré depuis /profil),
-mêmes règles d'accès que le site (ProjetMember + profil). Code : `src/lib/mcp/`.
+**Exceptions aux API Routes** (interface des agents IA uniquement — toute
+mutation venant de l'interface web passe par les Server Actions, ne JAMAIS
+créer d'autre route `/api/...`) :
+- `src/app/api/mcp/route.ts` — serveur MCP (package `mcp-handler`)
+- `src/app/api/oauth/{register,token}/route.ts` + `src/app/.well-known/…` +
+  page `/oauth/authorize` — OAuth 2.1 (PKCE S256, DCR) pour le connecteur
+  claude.ai (navigateur, mobile, Projets Claude)
+
+Auth MCP : jeton personnel `crmcp_…` (User.mcpTokenHash, généré depuis /profil)
+ou jeton OAuth `croat_…` (modèles OAuthClient/OAuthCode/OAuthToken), mêmes
+règles d'accès que le site (ProjetMember + profil). Code : `src/lib/mcp/`.
 
 ---
 

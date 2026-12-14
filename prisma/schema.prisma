@@ -25,6 +25,49 @@ model User {
   createdAt      DateTime @default(now())
   projets      ProjetMember[]
   rapports  RapportJournalier[] @relation("redacteur")
+  oauthCodes  OAuthCode[]
+  oauthTokens OAuthToken[]
+}
+
+// ---------------------------------------------------------------------------
+// OAuth 2.1 pour le connecteur MCP (claude.ai navigateur/mobile)
+// ---------------------------------------------------------------------------
+
+model OAuthClient {
+  id           String   @id @default(cuid())
+  nom          String?
+  redirectUris Json     @default("[]")
+  createdAt    DateTime @default(now())
+  codes        OAuthCode[]
+  tokens       OAuthToken[]
+}
+
+model OAuthCode {
+  id            String   @id @default(cuid())
+  codeHash      String   @unique
+  clientId      String
+  userId        String
+  redirectUri   String
+  codeChallenge String
+  scope         String?
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+  client        OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OAuthToken {
+  id          String   @id @default(cuid())
+  tokenHash   String   @unique
+  refreshHash String?  @unique
+  clientId    String
+  userId      String
+  scope       String?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  client      OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
 model Projet {

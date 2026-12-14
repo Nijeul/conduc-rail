@@ -26,7 +26,14 @@ export default function LoginPage() {
       if (result?.error) {
         setError("Email ou mot de passe incorrect");
       } else {
-        router.push("/projets");
+        // Retour vers la page demandée (ex. autorisation OAuth du connecteur
+        // MCP) — chemins internes uniquement, sinon /projets
+        const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+        const destination =
+          callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+            ? callbackUrl
+            : "/projets";
+        router.push(destination);
         router.refresh();
       }
     } catch {

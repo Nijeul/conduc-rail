@@ -41,11 +41,20 @@ claude mcp add --transport http conduc-rail https://<votre-domaine>/api/mcp \
 }
 ```
 
-### claude.ai (web / mobile)
+### claude.ai (navigateur, mobile, Projets Claude)
 
-Les connecteurs personnalisés de claude.ai exigent OAuth pour un accès
-authentifié ; le jeton simple n'y suffit pas. Utilisez Claude Code ou
-l'application de bureau en attendant l'ajout d'OAuth (phase 3).
+claude.ai → **Paramètres → Connecteurs → Ajouter un connecteur personnalisé** →
+URL : `https://<votre-domaine>/api/mcp` (rien d'autre à remplir).
+claude.ai découvre automatiquement l'OAuth du site : vous êtes redirigé vers
+la page de connexion Conduc Rail, vous vous connectez avec votre compte de
+l'application, puis vous cliquez « Autoriser ». Le connecteur est ensuite
+disponible dans toutes vos conversations ET dans les Projets Claude.
+Chaque utilisateur (Nicolas, Jérémy…) fait de même avec son propre compte :
+il ne verra que ses chantiers.
+
+Révocation : supprimer le connecteur côté claude.ai, ou révoquer les jetons
+depuis la base (table OAuthToken). Le jeton d'accès expire au bout de 7 jours
+et se renouvelle automatiquement (refresh token).
 
 ## 3. Exemples d'usage
 

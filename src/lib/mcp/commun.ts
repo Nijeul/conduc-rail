@@ -18,19 +18,32 @@ export function hacherJeton(jeton: string): string {
   return createHash('sha256').update(jeton).digest('hex')
 }
 
-/** Vérifie le jeton Bearer et renvoie l'AuthInfo attendu par mcp-handler */
+/**
+ * Vérifie le jeton Bearer et renvoie l'AuthInfo attendu par mcp-handler.
+ * Deux formats : « crmcp_… » (jeton personnel de la page Profil) et
+ * « croat_… » (jeton OAuth émis pour claude.ai).
+ */
 export async function verifierJeton(_req: Request, bearerToken?: string) {
-  if (!bearerToken || !bearerToken.startsWith('crmcp_')) return undefined
-  const user = await prisma.user.findUnique({
-    where: { mcpTokenHash: hacherJeton(bearerToken) },
-    select: { id: true },
-  })
-  if (!user) return undefined
+  if (!bearerToken) return undefined
+
+  let userId: string | null = null
+  if (bearerToken.startsWith('crmcp_')) {
+    const user = await prisma.user.findUnique({
+      where: { mcpTokenHash: hacherJeton(bearerToken) },
+      select: { id: true },
+    })
+    userId = user?.id ?? null
+  } else if (bearerToken.startsWith('croat_')) {
+    const { utilisateurPourJetonOAuth } = await import('./oauth')
+    userId = await utilisateurPourJetonOAuth(bearerToken)
+  }
+
+  if (!userId) return undefined
   return {
     token: bearerToken,
-    clientId: user.id,
+    clientId: userId,
     scopes: ['conduc-rail'],
-    extra: { userId: user.id },
+    extra: { userId },
   }
 }
 
