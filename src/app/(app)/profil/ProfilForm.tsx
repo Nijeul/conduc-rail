@@ -4,8 +4,15 @@ import { useState, useTransition, useRef, useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import { Save, Trash2, Upload, Download, AlertTriangle } from 'lucide-react'
-import { updateProfil, changePassword, exporterMesDonnees, supprimerMonCompte } from '@/actions/profil'
+import { Save, Trash2, Upload, Download, AlertTriangle, KeyRound, Copy } from 'lucide-react'
+import {
+  updateProfil,
+  changePassword,
+  exporterMesDonnees,
+  supprimerMonCompte,
+  genererJetonMcp,
+  revoquerJetonMcp,
+} from '@/actions/profil'
 import { useProfilStore } from '@/stores/profil'
 import { signOut } from 'next-auth/react'
 
@@ -19,6 +26,7 @@ interface ProfilData {
   telSociete: string | null
   faxSociete: string | null
   certifications: string | null
+  mcpTokenPrefix?: string | null
 }
 
 interface ProfilFormProps {
@@ -42,6 +50,11 @@ export function ProfilForm({ profil }: ProfilFormProps) {
   const [logoPreview, setLogoPreview] = useState<string | null>(profil.logoSociete || null)
   const [logoBase64, setLogoBase64] = useState<string | null>(profil.logoSociete || null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Jeton MCP (connecteur Claude)
+  const [jetonMcp, setJetonMcp] = useState<string | null>(null)
+  const [prefixeJeton, setPrefixeJeton] = useState<string | null>(profil.mcpTokenPrefix ?? null)
+  const [jetonCopie, setJetonCopie] = useState(false)
 
   // Password state
   const [ancienMdp, setAncienMdp] = useState('')
@@ -354,6 +367,93 @@ export function ProfilForm({ profil }: ProfilFormProps) {
             <Save className="h-4 w-4 mr-1" />
             {isPending ? 'Enregistrement...' : 'Enregistrer'}
           </Button>
+        </div>
+      </div>
+
+      {/* Accès Claude (MCP) */}
+      <div className="bg-white border border-[#DCDCDC] rounded-lg p-5">
+        <h2 className="text-base font-bold text-[#004489] mb-4 pb-2 border-b border-[#DCDCDC]">
+          Accès Claude (connecteur MCP)
+        </h2>
+        <p className="text-sm text-[#5A5A5A] mb-4">
+          Génère un jeton personnel pour connecter Claude à Conduc Rail (lecture et écriture
+          sur tes chantiers uniquement). Le jeton n&apos;est affiché qu&apos;une seule fois —
+          le régénérer invalide l&apos;ancien.
+        </p>
+
+        {jetonMcp ? (
+          <div className="bg-[#E5EFF8] border border-[#004489] rounded-lg p-4 mb-4">
+            <p className="text-sm font-medium text-[#003370] mb-2">
+              Ton jeton (copie-le maintenant, il ne sera plus jamais affiché) :
+            </p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 bg-white border border-[#DCDCDC] rounded px-3 py-2 text-xs break-all select-all">
+                {jetonMcp}
+              </code>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard?.writeText(jetonMcp)
+                  setJetonCopie(true)
+                }}
+                className="bg-[#004489] hover:bg-[#003370] text-white shrink-0"
+              >
+                <Copy className="h-4 w-4 mr-1" />
+                {jetonCopie ? 'Copié !' : 'Copier'}
+              </Button>
+            </div>
+            <p className="text-xs text-[#5A5A5A] mt-2">
+              URL du serveur : <code>{typeof window !== 'undefined' ? window.location.origin : ''}/api/mcp</code>{' '}
+              — en-tête <code>Authorization: Bearer &lt;jeton&gt;</code>
+            </p>
+          </div>
+        ) : prefixeJeton ? (
+          <p className="text-sm mb-4">
+            Jeton actif : <code className="bg-[#F0F0F0] px-2 py-0.5 rounded">{prefixeJeton}</code>
+          </p>
+        ) : (
+          <p className="text-sm text-[#5A5A5A] mb-4">Aucun jeton actif.</p>
+        )}
+
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            onClick={() => {
+              startTransition(async () => {
+                const result = await genererJetonMcp()
+                if (result.success) {
+                  setJetonMcp(result.data.jeton)
+                  setPrefixeJeton(result.data.jeton.slice(0, 14) + '…')
+                  setJetonCopie(false)
+                }
+              })
+            }}
+            disabled={isPending}
+            className="bg-[#004489] hover:bg-[#003370] text-white"
+          >
+            <KeyRound className="h-4 w-4 mr-1" />
+            {prefixeJeton ? 'Régénérer le jeton' : 'Générer un jeton'}
+          </Button>
+          {prefixeJeton && (
+            <Button
+              type="button"
+              onClick={() => {
+                startTransition(async () => {
+                  const result = await revoquerJetonMcp()
+                  if (result.success) {
+                    setJetonMcp(null)
+                    setPrefixeJeton(null)
+                  }
+                })
+              }}
+              disabled={isPending}
+              className="bg-[#E20025] hover:bg-[#B8001E] text-white"
+            >
+              <Trash2 className="h-4 w-4 mr-1" />
+              Révoquer
+            </Button>
+          )}
         </div>
       </div>
 

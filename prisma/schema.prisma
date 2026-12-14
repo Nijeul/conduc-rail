@@ -20,6 +20,8 @@ model User {
   telSociete     String?
   faxSociete     String?
   certifications String?
+  mcpTokenHash   String?  @unique
+  mcpTokenPrefix String?
   createdAt      DateTime @default(now())
   projets      ProjetMember[]
   rapports  RapportJournalier[] @relation("redacteur")

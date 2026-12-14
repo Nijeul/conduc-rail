@@ -49,11 +49,50 @@ export async function getProfil() {
       telSociete: true,
       faxSociete: true,
       certifications: true,
+      mcpTokenPrefix: true,
     },
   })
 
   if (!user) throw new Error('Utilisateur introuvable')
   return user
+}
+
+// ─── Jeton d'accès MCP (connecteur Claude) ──────────────────────────────────
+
+export async function genererJetonMcp(): Promise<ActionResult<{ jeton: string }>> {
+  try {
+    const sessionUser = await getAuthUser()
+    const { randomBytes, createHash } = await import('crypto')
+    const jeton = 'crmcp_' + randomBytes(32).toString('hex')
+    await prisma.user.update({
+      where: { id: sessionUser.id },
+      data: {
+        mcpTokenHash: createHash('sha256').update(jeton).digest('hex'),
+        mcpTokenPrefix: jeton.slice(0, 14) + '…',
+      },
+    })
+    revalidatePath('/profil')
+    // Le jeton n'est montré qu'une seule fois : seul son hash est stocké
+    return { success: true, data: { jeton } }
+  } catch (error) {
+    console.error('genererJetonMcp error:', error)
+    return { success: false, error: 'Erreur lors de la génération du jeton' }
+  }
+}
+
+export async function revoquerJetonMcp(): Promise<ActionResult> {
+  try {
+    const sessionUser = await getAuthUser()
+    await prisma.user.update({
+      where: { id: sessionUser.id },
+      data: { mcpTokenHash: null, mcpTokenPrefix: null },
+    })
+    revalidatePath('/profil')
+    return { success: true, data: undefined }
+  } catch (error) {
+    console.error('revoquerJetonMcp error:', error)
+    return { success: false, error: 'Erreur lors de la révocation du jeton' }
+  }
 }
 
 export async function updateProfil(data: unknown): Promise<ActionResult> {
