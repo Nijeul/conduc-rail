@@ -49,8 +49,12 @@ export async function verifierJeton(_req: Request, bearerToken?: string) {
 
 /** Récupère l'utilisateur depuis le contexte d'appel d'un outil */
 export async function utilisateurDepuisExtra(extra: unknown): Promise<UtilisateurMcp> {
-  const userId = (extra as { authInfo?: { extra?: { userId?: string } } })?.authInfo
-    ?.extra?.userId
+  // Selon la version du SDK MCP, l'AuthInfo est exposé sous `extra.http.authInfo`
+  // (SDK @modelcontextprotocol/server ≥ 2.x) ou directement sous `extra.authInfo`.
+  type AuthInfo = { extra?: { userId?: string } }
+  const ctx = extra as { authInfo?: AuthInfo; http?: { authInfo?: AuthInfo } } | undefined
+  const authInfo = ctx?.http?.authInfo ?? ctx?.authInfo
+  const userId = authInfo?.extra?.userId
   if (!userId) throw new Error('Non authentifié : jeton MCP absent ou invalide')
   const user = await prisma.user.findUnique({
     where: { id: userId },
