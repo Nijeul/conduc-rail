@@ -73,7 +73,7 @@ export function CompositionTable({ compositions, projetId }: CompositionTablePro
   return (
     <div className="flex flex-col h-full">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 p-3 bg-[#F0F0F0] border border-[#DCDCDC] rounded-t-lg">
+      <div className="flex items-center flex-wrap gap-2 p-3 bg-[#F0F0F0] border border-[#DCDCDC] rounded-t-lg">
         <Button
           onClick={handleNew}
           className="bg-[#004489] hover:bg-[#004489]/90 text-white"

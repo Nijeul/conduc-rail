@@ -32,13 +32,17 @@ const navItems = [
 interface SidebarProps {
   userName: string;
   userEmail: string;
+  /** Classes de positionnement ; par défaut : colonne fixe desktop, masquée sur mobile */
+  className?: string;
+  /** Appelé après un clic de navigation (fermeture du tiroir mobile) */
+  onNavigate?: () => void;
 }
 
-export function Sidebar({ userName, userEmail }: SidebarProps) {
+export function Sidebar({ userName, userEmail, className, onNavigate }: SidebarProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="w-60 flex flex-col h-screen fixed left-0 top-0 z-40"
+    <aside className={cn("w-60 flex flex-col", className ?? "h-screen fixed left-0 top-0 z-40 max-md:hidden")}
            style={{ backgroundColor: '#004489' }}>
       {/* Logo */}
       <div className="px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.15)' }}>
@@ -55,6 +59,7 @@ export function Sidebar({ userName, userEmail }: SidebarProps) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onNavigate}
               className={cn(
                 "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
                 isActive
@@ -84,6 +89,7 @@ export function Sidebar({ userName, userEmail }: SidebarProps) {
       <div className="px-3 py-4" style={{ borderTop: '1px solid rgba(255,255,255,0.15)' }}>
         <Link
           href="/profil"
+          onClick={onNavigate}
           className="block px-3 mb-3 rounded-md transition-colors py-1"
           style={{ color: 'rgba(255,255,255,0.80)' }}
           onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#003370'; }}

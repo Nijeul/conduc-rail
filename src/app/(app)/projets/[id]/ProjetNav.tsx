@@ -39,7 +39,7 @@ export function ProjetNav({
   return (
     <div className="bg-white border-b border-border shrink-0">
       {/* Top bar: breadcrumb */}
-      <div className="flex items-center justify-between px-6 h-12">
+      <div className="flex items-center justify-between px-3 md:px-6 h-12">
         <div className="flex items-center gap-3">
           <Link
             href="/projets"
@@ -55,13 +55,13 @@ export function ProjetNav({
               Projets
             </Link>
             <span className="text-text-secondary">/</span>
-            <span className="font-medium text-text-main">{projetName}</span>
+            <span className="font-medium text-text-main truncate max-w-[55vw] md:max-w-none">{projetName}</span>
           </div>
         </div>
       </div>
 
       {/* N1: Main tabs */}
-      <div className="flex items-center gap-0 px-6 border-b" style={{ borderColor: '#DCDCDC' }}>
+      <div className="flex items-center gap-0 px-3 md:px-6 border-b overflow-x-auto" style={{ borderColor: '#DCDCDC' }}>
         {onglets.map((onglet) => {
           const isActive = onglet.id === activeOnglet?.id;
           return (
@@ -69,7 +69,7 @@ export function ProjetNav({
               key={onglet.id}
               onClick={() => handleOngletClick(onglet)}
               className={cn(
-                "px-5 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
+                "px-3 md:px-5 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0",
                 isActive
                   ? "border-[#004489] text-[#004489]"
                   : "border-transparent text-[#5A5A5A] hover:text-[#004489]"
@@ -83,7 +83,7 @@ export function ProjetNav({
       </div>
 
       {/* N2: Sub-menu of active tab */}
-      <div className="flex items-center gap-1 px-6" style={{ backgroundColor: '#F0F0F0' }}>
+      <div className="flex items-center gap-1 px-3 md:px-6 overflow-x-auto" style={{ backgroundColor: '#F0F0F0' }}>
         {activeOnglet?.modules.map((item) => {
           const href = `${base}/${item.href}`;
           const isActive = pathname.startsWith(href);
@@ -92,7 +92,7 @@ export function ProjetNav({
               key={item.key}
               href={href}
               className={cn(
-                "px-4 py-2 text-sm border-b-2 transition-colors",
+                "px-3 md:px-4 py-2 text-sm border-b-2 transition-colors whitespace-nowrap shrink-0",
                 isActive
                   ? "border-[#E20025] text-[#004489] font-bold"
                   : "border-transparent text-[#5A5A5A] hover:text-[#004489]"

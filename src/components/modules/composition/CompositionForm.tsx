@@ -361,7 +361,7 @@ export function CompositionForm({
         {/* Transposed table */}
         <div className="flex-1 bg-white border border-[#DCDCDC] rounded-lg overflow-hidden">
           {/* Toolbar */}
-          <div className="flex items-center gap-2 p-3 bg-[#F0F0F0] border border-[#DCDCDC]">
+          <div className="flex items-center flex-wrap gap-2 p-3 bg-[#F0F0F0] border border-[#DCDCDC]">
             <Button
               onClick={() => setAddDialogOpen(true)}
               className="bg-[#004489] hover:bg-[#004489]/90 text-white"
